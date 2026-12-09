@@ -1,0 +1,583 @@
+{
+  "type": "column",
+  "children": [
+    {
+      "type": "row",
+      "children": [
+        {
+          "type": "icon",
+          "icon": "mdi:calendar",
+          "size": 20,
+          "color": "skin.primary"
+        },
+        {
+          "type": "text",
+          "text": "=config.title",
+          "weight": "semibold",
+          "size": "=size.title",
+          "flex": 1,
+          "max_lines": 1
+        },
+        {
+          "type": "icon",
+          "icon": "mdi:refresh",
+          "size": 19,
+          "color": "skin.muted",
+          "tap": {
+            "action": "navigate",
+            "navigation_path": "ks://plugin/ks-native-calendar/refresh"
+          }
+        },
+        {
+          "type": "icon",
+          "icon": "mdi:arrow-top-right",
+          "size": 19,
+          "color": "skin.muted",
+          "tap": {
+            "action": "navigate",
+            "navigation_path": "ks://calendar/week"
+          }
+        }
+      ],
+      "gap": 10,
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "text": "=data.calendar.status ?? 'Loading calendar…'",
+      "size": 12,
+      "color": "skin.muted",
+      "visible": "=(data.calendar.status ?? 'Loading calendar…') != ''",
+      "max_lines": 2
+    },
+    {
+      "type": "row",
+      "children": [
+        {
+          "type": "column",
+          "children": [
+            {
+              "type": "box",
+              "radius": 6,
+              "padding": 4,
+              "fill": "=data.calendar.week[0].today ? alpha(skin.primary, 0.18) : skin.box",
+              "child": {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "=data.calendar.week[0].label",
+                    "size": 12,
+                    "weight": "medium",
+                    "align": "center"
+                  },
+                  {
+                    "type": "text",
+                    "text": "=data.calendar.week[0].date",
+                    "size": 11,
+                    "color": "skin.muted",
+                    "align": "center"
+                  }
+                ],
+                "gap": 2,
+                "align": "stretch"
+              }
+            },
+            {
+              "type": "repeat",
+              "items": "=data.calendar.week[0].events ?? []",
+              "gap": 4,
+              "template": {
+                "type": "box",
+                "padding": 4,
+                "radius": 5,
+                "fill": "=alpha(item.color, 0.18)",
+                "child": {
+                  "type": "column",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "=item.time",
+                      "size": 10,
+                      "color": "skin.muted",
+                      "max_lines": 1
+                    },
+                    {
+                      "type": "text",
+                      "text": "=item.title",
+                      "size": 12,
+                      "weight": "medium",
+                      "max_lines": 2
+                    }
+                  ],
+                  "gap": 2,
+                  "align": "stretch"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "text": "='+' + data.calendar.week[0].extra + ' more'",
+              "size": 10,
+              "color": "skin.muted",
+              "visible": "=data.calendar.week[0].extra > 0"
+            }
+          ],
+          "gap": 4,
+          "align": "stretch",
+          "flex": 1
+        },
+        {
+          "type": "column",
+          "children": [
+            {
+              "type": "box",
+              "radius": 6,
+              "padding": 4,
+              "fill": "=data.calendar.week[1].today ? alpha(skin.primary, 0.18) : skin.box",
+              "child": {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "=data.calendar.week[1].label",
+                    "size": 12,
+                    "weight": "medium",
+                    "align": "center"
+                  },
+                  {
+                    "type": "text",
+                    "text": "=data.calendar.week[1].date",
+                    "size": 11,
+                    "color": "skin.muted",
+                    "align": "center"
+                  }
+                ],
+                "gap": 2,
+                "align": "stretch"
+              }
+            },
+            {
+              "type": "repeat",
+              "items": "=data.calendar.week[1].events ?? []",
+              "gap": 4,
+              "template": {
+                "type": "box",
+                "padding": 4,
+                "radius": 5,
+                "fill": "=alpha(item.color, 0.18)",
+                "child": {
+                  "type": "column",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "=item.time",
+                      "size": 10,
+                      "color": "skin.muted",
+                      "max_lines": 1
+                    },
+                    {
+                      "type": "text",
+                      "text": "=item.title",
+                      "size": 12,
+                      "weight": "medium",
+                      "max_lines": 2
+                    }
+                  ],
+                  "gap": 2,
+                  "align": "stretch"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "text": "='+' + data.calendar.week[1].extra + ' more'",
+              "size": 10,
+              "color": "skin.muted",
+              "visible": "=data.calendar.week[1].extra > 0"
+            }
+          ],
+          "gap": 4,
+          "align": "stretch",
+          "flex": 1
+        },
+        {
+          "type": "column",
+          "children": [
+            {
+              "type": "box",
+              "radius": 6,
+              "padding": 4,
+              "fill": "=data.calendar.week[2].today ? alpha(skin.primary, 0.18) : skin.box",
+              "child": {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "=data.calendar.week[2].label",
+                    "size": 12,
+                    "weight": "medium",
+                    "align": "center"
+                  },
+                  {
+                    "type": "text",
+                    "text": "=data.calendar.week[2].date",
+                    "size": 11,
+                    "color": "skin.muted",
+                    "align": "center"
+                  }
+                ],
+                "gap": 2,
+                "align": "stretch"
+              }
+            },
+            {
+              "type": "repeat",
+              "items": "=data.calendar.week[2].events ?? []",
+              "gap": 4,
+              "template": {
+                "type": "box",
+                "padding": 4,
+                "radius": 5,
+                "fill": "=alpha(item.color, 0.18)",
+                "child": {
+                  "type": "column",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "=item.time",
+                      "size": 10,
+                      "color": "skin.muted",
+                      "max_lines": 1
+                    },
+                    {
+                      "type": "text",
+                      "text": "=item.title",
+                      "size": 12,
+                      "weight": "medium",
+                      "max_lines": 2
+                    }
+                  ],
+                  "gap": 2,
+                  "align": "stretch"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "text": "='+' + data.calendar.week[2].extra + ' more'",
+              "size": 10,
+              "color": "skin.muted",
+              "visible": "=data.calendar.week[2].extra > 0"
+            }
+          ],
+          "gap": 4,
+          "align": "stretch",
+          "flex": 1
+        },
+        {
+          "type": "column",
+          "children": [
+            {
+              "type": "box",
+              "radius": 6,
+              "padding": 4,
+              "fill": "=data.calendar.week[3].today ? alpha(skin.primary, 0.18) : skin.box",
+              "child": {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "=data.calendar.week[3].label",
+                    "size": 12,
+                    "weight": "medium",
+                    "align": "center"
+                  },
+                  {
+                    "type": "text",
+                    "text": "=data.calendar.week[3].date",
+                    "size": 11,
+                    "color": "skin.muted",
+                    "align": "center"
+                  }
+                ],
+                "gap": 2,
+                "align": "stretch"
+              }
+            },
+            {
+              "type": "repeat",
+              "items": "=data.calendar.week[3].events ?? []",
+              "gap": 4,
+              "template": {
+                "type": "box",
+                "padding": 4,
+                "radius": 5,
+                "fill": "=alpha(item.color, 0.18)",
+                "child": {
+                  "type": "column",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "=item.time",
+                      "size": 10,
+                      "color": "skin.muted",
+                      "max_lines": 1
+                    },
+                    {
+                      "type": "text",
+                      "text": "=item.title",
+                      "size": 12,
+                      "weight": "medium",
+                      "max_lines": 2
+                    }
+                  ],
+                  "gap": 2,
+                  "align": "stretch"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "text": "='+' + data.calendar.week[3].extra + ' more'",
+              "size": 10,
+              "color": "skin.muted",
+              "visible": "=data.calendar.week[3].extra > 0"
+            }
+          ],
+          "gap": 4,
+          "align": "stretch",
+          "flex": 1
+        },
+        {
+          "type": "column",
+          "children": [
+            {
+              "type": "box",
+              "radius": 6,
+              "padding": 4,
+              "fill": "=data.calendar.week[4].today ? alpha(skin.primary, 0.18) : skin.box",
+              "child": {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "=data.calendar.week[4].label",
+                    "size": 12,
+                    "weight": "medium",
+                    "align": "center"
+                  },
+                  {
+                    "type": "text",
+                    "text": "=data.calendar.week[4].date",
+                    "size": 11,
+                    "color": "skin.muted",
+                    "align": "center"
+                  }
+                ],
+                "gap": 2,
+                "align": "stretch"
+              }
+            },
+            {
+              "type": "repeat",
+              "items": "=data.calendar.week[4].events ?? []",
+              "gap": 4,
+              "template": {
+                "type": "box",
+                "padding": 4,
+                "radius": 5,
+                "fill": "=alpha(item.color, 0.18)",
+                "child": {
+                  "type": "column",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "=item.time",
+                      "size": 10,
+                      "color": "skin.muted",
+                      "max_lines": 1
+                    },
+                    {
+                      "type": "text",
+                      "text": "=item.title",
+                      "size": 12,
+                      "weight": "medium",
+                      "max_lines": 2
+                    }
+                  ],
+                  "gap": 2,
+                  "align": "stretch"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "text": "='+' + data.calendar.week[4].extra + ' more'",
+              "size": 10,
+              "color": "skin.muted",
+              "visible": "=data.calendar.week[4].extra > 0"
+            }
+          ],
+          "gap": 4,
+          "align": "stretch",
+          "flex": 1
+        },
+        {
+          "type": "column",
+          "children": [
+            {
+              "type": "box",
+              "radius": 6,
+              "padding": 4,
+              "fill": "=data.calendar.week[5].today ? alpha(skin.primary, 0.18) : skin.box",
+              "child": {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "=data.calendar.week[5].label",
+                    "size": 12,
+                    "weight": "medium",
+                    "align": "center"
+                  },
+                  {
+                    "type": "text",
+                    "text": "=data.calendar.week[5].date",
+                    "size": 11,
+                    "color": "skin.muted",
+                    "align": "center"
+                  }
+                ],
+                "gap": 2,
+                "align": "stretch"
+              }
+            },
+            {
+              "type": "repeat",
+              "items": "=data.calendar.week[5].events ?? []",
+              "gap": 4,
+              "template": {
+                "type": "box",
+                "padding": 4,
+                "radius": 5,
+                "fill": "=alpha(item.color, 0.18)",
+                "child": {
+                  "type": "column",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "=item.time",
+                      "size": 10,
+                      "color": "skin.muted",
+                      "max_lines": 1
+                    },
+                    {
+                      "type": "text",
+                      "text": "=item.title",
+                      "size": 12,
+                      "weight": "medium",
+                      "max_lines": 2
+                    }
+                  ],
+                  "gap": 2,
+                  "align": "stretch"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "text": "='+' + data.calendar.week[5].extra + ' more'",
+              "size": 10,
+              "color": "skin.muted",
+              "visible": "=data.calendar.week[5].extra > 0"
+            }
+          ],
+          "gap": 4,
+          "align": "stretch",
+          "flex": 1
+        },
+        {
+          "type": "column",
+          "children": [
+            {
+              "type": "box",
+              "radius": 6,
+              "padding": 4,
+              "fill": "=data.calendar.week[6].today ? alpha(skin.primary, 0.18) : skin.box",
+              "child": {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "=data.calendar.week[6].label",
+                    "size": 12,
+                    "weight": "medium",
+                    "align": "center"
+                  },
+                  {
+                    "type": "text",
+                    "text": "=data.calendar.week[6].date",
+                    "size": 11,
+                    "color": "skin.muted",
+                    "align": "center"
+                  }
+                ],
+                "gap": 2,
+                "align": "stretch"
+              }
+            },
+            {
+              "type": "repeat",
+              "items": "=data.calendar.week[6].events ?? []",
+              "gap": 4,
+              "template": {
+                "type": "box",
+                "padding": 4,
+                "radius": 5,
+                "fill": "=alpha(item.color, 0.18)",
+                "child": {
+                  "type": "column",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "=item.time",
+                      "size": 10,
+                      "color": "skin.muted",
+                      "max_lines": 1
+                    },
+                    {
+                      "type": "text",
+                      "text": "=item.title",
+                      "size": 12,
+                      "weight": "medium",
+                      "max_lines": 2
+                    }
+                  ],
+                  "gap": 2,
+                  "align": "stretch"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "text": "='+' + data.calendar.week[6].extra + ' more'",
+              "size": 10,
+              "color": "skin.muted",
+              "visible": "=data.calendar.week[6].extra > 0"
+            }
+          ],
+          "gap": 4,
+          "align": "stretch",
+          "flex": 1
+        }
+      ],
+      "gap": 4,
+      "align": "start",
+      "visible": "=data.calendar.week != null"
+    }
+  ],
+  "gap": 8,
+  "align": "stretch",
+  "fill": true
+}

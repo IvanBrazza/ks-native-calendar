@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "ks-native-calendar",
+  "name": "Native Calendar",
+  "version": "0.2.0",
+  "minAndroidSdk": 24,
+  "minAppVersion": "2026.12.8",
+  "entryClass": "calendar.ks.CalendarPlugin",
+  "description": "Native Home Assistant calendar day timeline, agenda and seven-day overview.",
+  "author": "Independent plugin",
+  "license": "Apache-2.0",
+  "capabilities": [
+    "dashboard.card",
+    "host.read",
+    "ha"
+  ],
+  "settings": [
+    {
+      "key": "calendars",
+      "type": "list",
+      "title": "Calendars",
+      "group": "Calendar sources",
+      "addTitle": "Add calendar",
+      "maxItems": 8,
+      "row": {
+        "title": "calendar",
+        "subtitle": "label"
+      },
+      "default": [],
+      "fields": [
+        {
+          "key": "calendar",
+          "type": "entity",
+          "title": "Calendar entity",
+          "required": true
+        },
+        {
+          "key": "label",
+          "type": "string",
+          "title": "Display name",
+          "default": ""
+        },
+        {
+          "key": "color",
+          "type": "color",
+          "title": "Event colour",
+          "default": "#009FC8"
+        }
+      ]
+    },
+    {
+      "key": "days",
+      "type": "number",
+      "title": "Days to look ahead",
+      "min": 7,
+      "max": 30,
+      "step": 1,
+      "default": 14,
+      "group": "Refresh"
+    },
+    {
+      "key": "refreshMinutes",
+      "type": "number",
+      "title": "Refresh interval (minutes)",
+      "min": 1,
+      "max": 30,
+      "step": 1,
+      "default": 5,
+      "group": "Refresh"
+    },
+    {
+      "key": "firstHour",
+      "type": "number",
+      "title": "Day view start hour",
+      "min": 0,
+      "max": 23,
+      "step": 1,
+      "default": 8,
+      "group": "Day timeline"
+    },
+    {
+      "key": "lastHour",
+      "type": "number",
+      "title": "Day view end hour (24 = midnight)",
+      "min": 1,
+      "max": 24,
+      "step": 1,
+      "default": 20,
+      "group": "Day timeline"
+    }
+  ],
+  "commands": [
+    {
+      "id": "refresh",
+      "title": "Refresh calendar"
+    },
+    {
+      "id": "previous-day",
+      "title": "Previous calendar day"
+    },
+    {
+      "id": "today",
+      "title": "Calendar today"
+    },
+    {
+      "id": "next-day",
+      "title": "Next calendar day"
+    }
+  ],
+  "dashboard": {
+    "cards": [
+      {
+        "key": "day",
+        "name": "Calendar Day",
+        "description": "Daily timeline with hourly grid, all-day events and overlapping appointments.",
+        "icon": "mdi:calendar-today",
+        "group": "information",
+        "template": "cards/day.json",
+        "size": {
+          "columns": 12,
+          "rows": 12
+        }
+      },
+      {
+        "key": "agenda",
+        "name": "Calendar Agenda",
+        "description": "Upcoming events from your Home Assistant calendars.",
+        "icon": "mdi:calendar-clock",
+        "group": "information",
+        "template": "cards/agenda.json",
+        "size": {
+          "columns": 12,
+          "rows": 5
+        },
+        "settings": [
+          {
+            "key": "title",
+            "type": "text",
+            "name": "Title",
+            "default": "Upcoming events"
+          },
+          {
+            "key": "max_events",
+            "type": "number",
+            "name": "Maximum events",
+            "min": 1,
+            "max": 8,
+            "step": 1,
+            "default": 5
+          },
+          {
+            "key": "show_calendar",
+            "type": "switch",
+            "name": "Show calendar name",
+            "default": true
+          }
+        ]
+      },
+      {
+        "key": "week",
+        "name": "Calendar Week",
+        "description": "Upcoming events over the next seven days, starting today.",
+        "icon": "mdi:calendar-week",
+        "group": "information",
+        "template": "cards/week.json",
+        "size": {
+          "columns": 12,
+          "rows": 5
+        },
+        "settings": [
+          {
+            "key": "title",
+            "type": "text",
+            "name": "Title",
+            "default": "Next seven days"
+          }
+        ]
+      }
+    ]
+  }
+}

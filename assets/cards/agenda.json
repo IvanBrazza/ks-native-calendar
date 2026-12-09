@@ -1,0 +1,121 @@
+{
+  "type": "column",
+  "children": [
+    {
+      "type": "row",
+      "children": [
+        {
+          "type": "icon",
+          "icon": "mdi:calendar",
+          "size": 20,
+          "color": "skin.primary"
+        },
+        {
+          "type": "text",
+          "text": "=config.title",
+          "weight": "semibold",
+          "size": "=size.title",
+          "flex": 1,
+          "max_lines": 1
+        },
+        {
+          "type": "icon",
+          "icon": "mdi:refresh",
+          "size": 19,
+          "color": "skin.muted",
+          "tap": {
+            "action": "navigate",
+            "navigation_path": "ks://plugin/ks-native-calendar/refresh"
+          }
+        },
+        {
+          "type": "icon",
+          "icon": "mdi:arrow-top-right",
+          "size": 19,
+          "color": "skin.muted",
+          "tap": {
+            "action": "navigate",
+            "navigation_path": "ks://calendar/schedule"
+          }
+        }
+      ],
+      "gap": 10,
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "text": "=data.calendar.status ?? 'Loading calendar…'",
+      "size": 12,
+      "color": "skin.muted",
+      "visible": "=(data.calendar.status ?? 'Loading calendar…') != ''",
+      "max_lines": 2
+    },
+    {
+      "type": "repeat",
+      "items": "=slice(data.calendar.events ?? [], 0, config.max_events)",
+      "gap": 8,
+      "template": {
+        "type": "row",
+        "children": [
+          {
+            "type": "column",
+            "children": [
+              {
+                "type": "text",
+                "text": "=item.day",
+                "weight": "medium",
+                "size": 12,
+                "max_lines": 1
+              },
+              {
+                "type": "text",
+                "text": "=item.time",
+                "size": 11,
+                "color": "skin.muted",
+                "max_lines": 2
+              }
+            ],
+            "gap": 2,
+            "align": "start",
+            "flex": 2
+          },
+          {
+            "type": "box",
+            "width": 3,
+            "height": 34,
+            "radius": 2,
+            "fill": "=item.color"
+          },
+          {
+            "type": "column",
+            "children": [
+              {
+                "type": "text",
+                "text": "=item.title",
+                "weight": "medium",
+                "size": 14,
+                "max_lines": 1
+              },
+              {
+                "type": "text",
+                "text": "=item.calendar + (item.location != '' ? ' · ' + item.location : '')",
+                "size": 11,
+                "color": "skin.muted",
+                "max_lines": 1,
+                "visible": "=config.show_calendar"
+              }
+            ],
+            "flex": 3,
+            "gap": 2,
+            "align": "start"
+          }
+        ],
+        "gap": 9,
+        "align": "center"
+      }
+    }
+  ],
+  "gap": 9,
+  "align": "stretch",
+  "fill": true
+}
