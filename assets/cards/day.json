@@ -35,24 +35,24 @@
         },
         {
           "type": "circle",
-          "cx": "=888*box.w/1000",
+          "cx": "=866*box.w/1000",
           "cy": "=46*box.h/1300",
-          "r": "=29*min(box.w/1000, box.h/1300)",
+          "r": "=36*min(box.w/1000, box.h/1300)",
           "fill": "=mix(skin.card, skin.text, 0.08)"
         },
         {
           "type": "icon",
-          "cx": "=888*box.w/1000",
+          "cx": "=866*box.w/1000",
           "cy": "=46*box.h/1300",
           "icon": "mdi:refresh",
-          "size": "=29.0*min(box.w/1000, box.h/1300)",
+          "size": "=36*min(box.w/1000, box.h/1300)",
           "fill": "skin.text"
         },
         {
           "type": "hit",
-          "cx": "=888*box.w/1000",
+          "cx": "=866*box.w/1000",
           "cy": "=46*box.h/1300",
-          "r": "=29*min(box.w/1000, box.h/1300)",
+          "r": "=40*min(box.w/1000, box.h/1300)",
           "tap": {
             "action": "navigate",
             "navigation_path": "ks://plugin/ks-native-calendar/refresh"
@@ -62,7 +62,7 @@
           "type": "circle",
           "cx": "=950*box.w/1000",
           "cy": "=46*box.h/1300",
-          "r": "=29*min(box.w/1000, box.h/1300)",
+          "r": "=36*min(box.w/1000, box.h/1300)",
           "fill": "=mix(skin.card, skin.text, 0.08)"
         },
         {
@@ -70,14 +70,14 @@
           "cx": "=950*box.w/1000",
           "cy": "=46*box.h/1300",
           "icon": "mdi:arrow-top-right",
-          "size": "=29.0*min(box.w/1000, box.h/1300)",
+          "size": "=36*min(box.w/1000, box.h/1300)",
           "fill": "skin.text"
         },
         {
           "type": "hit",
           "cx": "=950*box.w/1000",
           "cy": "=46*box.h/1300",
-          "r": "=29*min(box.w/1000, box.h/1300)",
+          "r": "=40*min(box.w/1000, box.h/1300)",
           "tap": {
             "action": "navigate",
             "navigation_path": "ks://calendar/day"
@@ -95,24 +95,24 @@
         },
         {
           "type": "circle",
-          "cx": "=846*box.w/1000",
-          "cy": "=119*box.h/1300",
-          "r": "=20*min(box.w/1000, box.h/1300)",
+          "cx": "=790*box.w/1000",
+          "cy": "=130*box.h/1300",
+          "r": "=31*min(box.w/1000, box.h/1300)",
           "fill": "=mix(skin.card, skin.text, 0.08)"
         },
         {
           "type": "icon",
-          "cx": "=846*box.w/1000",
-          "cy": "=119*box.h/1300",
+          "cx": "=790*box.w/1000",
+          "cy": "=130*box.h/1300",
           "icon": "mdi:chevron-left",
-          "size": "=20.0*min(box.w/1000, box.h/1300)",
+          "size": "=30*min(box.w/1000, box.h/1300)",
           "fill": "skin.text"
         },
         {
           "type": "hit",
-          "cx": "=846*box.w/1000",
-          "cy": "=119*box.h/1300",
-          "r": "=20*min(box.w/1000, box.h/1300)",
+          "cx": "=790*box.w/1000",
+          "cy": "=130*box.h/1300",
+          "r": "=37*min(box.w/1000, box.h/1300)",
           "tap": {
             "action": "navigate",
             "navigation_path": "ks://plugin/ks-native-calendar/previousDay"
@@ -120,24 +120,24 @@
         },
         {
           "type": "circle",
-          "cx": "=898*box.w/1000",
-          "cy": "=119*box.h/1300",
-          "r": "=20*min(box.w/1000, box.h/1300)",
+          "cx": "=870*box.w/1000",
+          "cy": "=130*box.h/1300",
+          "r": "=31*min(box.w/1000, box.h/1300)",
           "fill": "=mix(skin.card, skin.text, 0.08)"
         },
         {
           "type": "icon",
-          "cx": "=898*box.w/1000",
-          "cy": "=119*box.h/1300",
+          "cx": "=870*box.w/1000",
+          "cy": "=130*box.h/1300",
           "icon": "mdi:home-outline",
-          "size": "=20.0*min(box.w/1000, box.h/1300)",
+          "size": "=30*min(box.w/1000, box.h/1300)",
           "fill": "skin.text"
         },
         {
           "type": "hit",
-          "cx": "=898*box.w/1000",
-          "cy": "=119*box.h/1300",
-          "r": "=20*min(box.w/1000, box.h/1300)",
+          "cx": "=870*box.w/1000",
+          "cy": "=130*box.h/1300",
+          "r": "=37*min(box.w/1000, box.h/1300)",
           "tap": {
             "action": "navigate",
             "navigation_path": "ks://plugin/ks-native-calendar/today"
@@ -146,23 +146,23 @@
         {
           "type": "circle",
           "cx": "=950*box.w/1000",
-          "cy": "=119*box.h/1300",
-          "r": "=20*min(box.w/1000, box.h/1300)",
+          "cy": "=130*box.h/1300",
+          "r": "=31*min(box.w/1000, box.h/1300)",
           "fill": "=mix(skin.card, skin.text, 0.08)"
         },
         {
           "type": "icon",
           "cx": "=950*box.w/1000",
-          "cy": "=119*box.h/1300",
+          "cy": "=130*box.h/1300",
           "icon": "mdi:chevron-right",
-          "size": "=20.0*min(box.w/1000, box.h/1300)",
+          "size": "=30*min(box.w/1000, box.h/1300)",
           "fill": "skin.text"
         },
         {
           "type": "hit",
           "cx": "=950*box.w/1000",
-          "cy": "=119*box.h/1300",
-          "r": "=20*min(box.w/1000, box.h/1300)",
+          "cy": "=130*box.h/1300",
+          "r": "=37*min(box.w/1000, box.h/1300)",
           "tap": {
             "action": "navigate",
             "navigation_path": "ks://plugin/ks-native-calendar/nextDay"
