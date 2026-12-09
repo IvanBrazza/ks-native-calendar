@@ -1,4 +1,4 @@
-# Native Calendar for Kiosk Satellite (0.2.5)
+# Native Calendar for Kiosk Satellite (0.2.6)
 
 Experimental independent plugin for KS 2026.12.8 or newer. Three native dashboard cards: Calendar Day, Calendar Agenda and Calendar Week, using the KS template renderer rather than a WebView. No extra Home Assistant sensors, tokens, integrations or external services are needed.
 
