@@ -44,9 +44,17 @@ for card in m['dashboard']['cards']:
  p=pathlib.Path('assets')/card['template']; assert p.exists() and p.stat().st_size < 65536
  t=json.loads(p.read_text()); assert t['type']=='column'
 day=json.loads(pathlib.Path('assets/cards/day.json').read_text())
+vector=day['children'][0]
+assert 'view_box' not in vector, 'The renderer must use card pixels without stretching the canvas.'
 for collection in ('allDay', 'blocks'):
  repeat=next(op for op in day['children'][0]['ops'] if op.get('items')==f'=data.calendar.day.{collection} ?? []')
  group=next(op for op in repeat['ops'] if op['type']=='group')
  assert group['clip']=='=item', 'The renderer evaluates the clip map as one expression.'
+ assert group['scale']=='=box.w/1000' and group['origin']=='=[item.x, item.y]'
+ assert group['translate']=='=[item.x*(box.w/1000-1), item.y*(box.h/1300-1)]'
+ rect=next(op for op in repeat['ops'] if op['type']=='rect')
+ assert rect['w']=='=item.w*box.w/1000' and rect['h']=='=item.h*box.h/1300'
+ for label in group['ops']:
+  assert label['size'].endswith('min(1, (box.h/1300)/(box.w/1000))')
 print('Manifest, card templates and Day label clipping bindings validated.')
 PY

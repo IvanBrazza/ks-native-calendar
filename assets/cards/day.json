@@ -7,32 +7,27 @@
     {
       "type": "vector",
       "flex": 1,
-      "view_box": [
-        1000,
-        1300
-      ],
-      "fit": "fill",
       "ops": [
         {
           "type": "circle",
-          "cx": 50,
-          "cy": 46,
-          "r": 29,
+          "cx": "=50*box.w/1000",
+          "cy": "=46*box.h/1300",
+          "r": "=29*min(box.w/1000, box.h/1300)",
           "fill": "=mix(skin.card, skin.text, 0.08)"
         },
         {
           "type": "icon",
-          "cx": 50,
-          "cy": 46,
+          "cx": "=50*box.w/1000",
+          "cy": "=46*box.h/1300",
           "icon": "mdi:calendar",
-          "size": 29.0,
+          "size": "=29.0*min(box.w/1000, box.h/1300)",
           "fill": "skin.text"
         },
         {
           "type": "hit",
-          "cx": 50,
-          "cy": 46,
-          "r": 29,
+          "cx": "=50*box.w/1000",
+          "cy": "=46*box.h/1300",
+          "r": "=29*min(box.w/1000, box.h/1300)",
           "tap": {
             "action": "navigate",
             "navigation_path": "ks://calendar/day"
@@ -40,24 +35,24 @@
         },
         {
           "type": "circle",
-          "cx": 888,
-          "cy": 46,
-          "r": 29,
+          "cx": "=888*box.w/1000",
+          "cy": "=46*box.h/1300",
+          "r": "=29*min(box.w/1000, box.h/1300)",
           "fill": "=mix(skin.card, skin.text, 0.08)"
         },
         {
           "type": "icon",
-          "cx": 888,
-          "cy": 46,
+          "cx": "=888*box.w/1000",
+          "cy": "=46*box.h/1300",
           "icon": "mdi:refresh",
-          "size": 29.0,
+          "size": "=29.0*min(box.w/1000, box.h/1300)",
           "fill": "skin.text"
         },
         {
           "type": "hit",
-          "cx": 888,
-          "cy": 46,
-          "r": 29,
+          "cx": "=888*box.w/1000",
+          "cy": "=46*box.h/1300",
+          "r": "=29*min(box.w/1000, box.h/1300)",
           "tap": {
             "action": "navigate",
             "navigation_path": "ks://plugin/ks-native-calendar/refresh"
@@ -65,24 +60,24 @@
         },
         {
           "type": "circle",
-          "cx": 950,
-          "cy": 46,
-          "r": 29,
+          "cx": "=950*box.w/1000",
+          "cy": "=46*box.h/1300",
+          "r": "=29*min(box.w/1000, box.h/1300)",
           "fill": "=mix(skin.card, skin.text, 0.08)"
         },
         {
           "type": "icon",
-          "cx": 950,
-          "cy": 46,
+          "cx": "=950*box.w/1000",
+          "cy": "=46*box.h/1300",
           "icon": "mdi:arrow-top-right",
-          "size": 29.0,
+          "size": "=29.0*min(box.w/1000, box.h/1300)",
           "fill": "skin.text"
         },
         {
           "type": "hit",
-          "cx": 950,
-          "cy": 46,
-          "r": 29,
+          "cx": "=950*box.w/1000",
+          "cy": "=46*box.h/1300",
+          "r": "=29*min(box.w/1000, box.h/1300)",
           "tap": {
             "action": "navigate",
             "navigation_path": "ks://calendar/day"
@@ -90,34 +85,34 @@
         },
         {
           "type": "text",
-          "x": 20,
-          "y": 100,
+          "x": "=20*box.w/1000",
+          "y": "=100*box.h/1300",
           "text": "=data.calendar.day.month ?? 'Calendar'",
-          "size": 38,
+          "size": "=38*min(box.w/1000, box.h/1300)",
           "fill": "skin.text",
           "weight": "bold",
           "baseline": "top"
         },
         {
           "type": "circle",
-          "cx": 846,
-          "cy": 119,
-          "r": 20,
+          "cx": "=846*box.w/1000",
+          "cy": "=119*box.h/1300",
+          "r": "=20*min(box.w/1000, box.h/1300)",
           "fill": "=mix(skin.card, skin.text, 0.08)"
         },
         {
           "type": "icon",
-          "cx": 846,
-          "cy": 119,
+          "cx": "=846*box.w/1000",
+          "cy": "=119*box.h/1300",
           "icon": "mdi:chevron-left",
-          "size": 20.0,
+          "size": "=20.0*min(box.w/1000, box.h/1300)",
           "fill": "skin.text"
         },
         {
           "type": "hit",
-          "cx": 846,
-          "cy": 119,
-          "r": 20,
+          "cx": "=846*box.w/1000",
+          "cy": "=119*box.h/1300",
+          "r": "=20*min(box.w/1000, box.h/1300)",
           "tap": {
             "action": "navigate",
             "navigation_path": "ks://plugin/ks-native-calendar/previousDay"
@@ -125,24 +120,24 @@
         },
         {
           "type": "circle",
-          "cx": 898,
-          "cy": 119,
-          "r": 20,
+          "cx": "=898*box.w/1000",
+          "cy": "=119*box.h/1300",
+          "r": "=20*min(box.w/1000, box.h/1300)",
           "fill": "=mix(skin.card, skin.text, 0.08)"
         },
         {
           "type": "icon",
-          "cx": 898,
-          "cy": 119,
+          "cx": "=898*box.w/1000",
+          "cy": "=119*box.h/1300",
           "icon": "mdi:home-outline",
-          "size": 20.0,
+          "size": "=20.0*min(box.w/1000, box.h/1300)",
           "fill": "skin.text"
         },
         {
           "type": "hit",
-          "cx": 898,
-          "cy": 119,
-          "r": 20,
+          "cx": "=898*box.w/1000",
+          "cy": "=119*box.h/1300",
+          "r": "=20*min(box.w/1000, box.h/1300)",
           "tap": {
             "action": "navigate",
             "navigation_path": "ks://plugin/ks-native-calendar/today"
@@ -150,24 +145,24 @@
         },
         {
           "type": "circle",
-          "cx": 950,
-          "cy": 119,
-          "r": 20,
+          "cx": "=950*box.w/1000",
+          "cy": "=119*box.h/1300",
+          "r": "=20*min(box.w/1000, box.h/1300)",
           "fill": "=mix(skin.card, skin.text, 0.08)"
         },
         {
           "type": "icon",
-          "cx": 950,
-          "cy": 119,
+          "cx": "=950*box.w/1000",
+          "cy": "=119*box.h/1300",
           "icon": "mdi:chevron-right",
-          "size": 20.0,
+          "size": "=20.0*min(box.w/1000, box.h/1300)",
           "fill": "skin.text"
         },
         {
           "type": "hit",
-          "cx": 950,
-          "cy": 119,
-          "r": 20,
+          "cx": "=950*box.w/1000",
+          "cy": "=119*box.h/1300",
+          "r": "=20*min(box.w/1000, box.h/1300)",
           "tap": {
             "action": "navigate",
             "navigation_path": "ks://plugin/ks-native-calendar/nextDay"
@@ -175,51 +170,51 @@
         },
         {
           "type": "text",
-          "x": 68,
-          "y": 163,
+          "x": "=68*box.w/1000",
+          "y": "=163*box.h/1300",
           "text": "=data.calendar.day.weekday ?? ''",
-          "size": 24,
+          "size": "=24*min(box.w/1000, box.h/1300)",
           "fill": "skin.text",
           "weight": "medium",
           "baseline": "top"
         },
         {
           "type": "rect",
-          "x": 68,
-          "y": 195,
-          "w": 62,
-          "h": 48,
-          "r": 12,
+          "x": "=68*box.w/1000",
+          "y": "=195*box.h/1300",
+          "w": "=62*box.w/1000",
+          "h": "=48*box.h/1300",
+          "r": "=12*min(box.w/1000, box.h/1300)",
           "fill": "=data.calendar.day.today ? mix(skin.card, skin.primary, 0.28) : mix(skin.card, skin.text, 0.06)"
         },
         {
           "type": "text",
-          "x": 77,
-          "y": 197,
+          "x": "=77*box.w/1000",
+          "y": "=197*box.h/1300",
           "text": "=data.calendar.day.date ?? ''",
-          "size": 38,
+          "size": "=38*min(box.w/1000, box.h/1300)",
           "fill": "=data.calendar.day.today ? mix(skin.text, skin.primary, 0.55) : skin.text",
           "weight": "bold",
           "baseline": "top"
         },
         {
           "type": "text",
-          "x": 141,
-          "y": 215,
+          "x": "=141*box.w/1000",
+          "y": "=215*box.h/1300",
           "text": "=data.calendar.day.monthShort ?? ''",
-          "size": 20,
+          "size": "=20*min(box.w/1000, box.h/1300)",
           "fill": "skin.text",
           "weight": "medium",
           "baseline": "top"
         },
         {
           "type": "line",
-          "x1": 68,
-          "y1": 248,
-          "x2": 978,
-          "y2": 248,
+          "x1": "=68*box.w/1000",
+          "y1": "=248*box.h/1300",
+          "x2": "=978*box.w/1000",
+          "y2": "=248*box.h/1300",
           "stroke": "skin.border",
-          "width": 1
+          "width": "=1*min(box.w/1000, box.h/1300)"
         },
         {
           "type": "repeat",
@@ -227,23 +222,26 @@
           "ops": [
             {
               "type": "rect",
-              "x": "=item.x",
-              "y": "=item.y",
-              "w": "=item.w",
-              "h": "=item.h",
-              "r": "=item.r",
+              "x": "=item.x*box.w/1000",
+              "y": "=item.y*box.h/1300",
+              "w": "=item.w*box.w/1000",
+              "h": "=item.h*box.h/1300",
+              "r": "=item.r*min(box.w/1000, box.h/1300)",
               "fill": "=mix(skin.card, item.color, skin.dark ? 0.32 : 0.23)"
             },
             {
               "type": "group",
+              "origin": "=[item.x, item.y]",
+              "translate": "=[item.x*(box.w/1000-1), item.y*(box.h/1300-1)]",
+              "scale": "=box.w/1000",
               "clip": "=item",
               "ops": [
                 {
                   "type": "text",
-                  "x": 80,
-                  "y": "=item.y+3",
+                  "x": "=item.x+12*min(1, (box.h/1300)/(box.w/1000))",
+                  "y": "=item.y+3*min(1, (box.h/1300)/(box.w/1000))",
                   "text": "=item.title",
-                  "size": 20,
+                  "size": "=20*min(1, (box.h/1300)/(box.w/1000))",
                   "fill": "=mix(skin.text, item.color, skin.dark ? 0.25 : 0.48)",
                   "weight": "medium",
                   "baseline": "top"
@@ -254,10 +252,10 @@
         },
         {
           "type": "text",
-          "x": 75,
-          "y": "=data.calendar.day.top-23",
+          "x": "=75*box.w/1000",
+          "y": "=(data.calendar.day.top-23)*(box.h/1300)",
           "text": "='+' + data.calendar.day.moreAll + ' more all-day events'",
-          "size": 17,
+          "size": "=17*min(box.w/1000, box.h/1300)",
           "fill": "skin.muted",
           "weight": "medium",
           "baseline": "top",
@@ -269,19 +267,19 @@
           "ops": [
             {
               "type": "line",
-              "x1": 68,
-              "y1": "=item.y",
-              "x2": 978,
-              "y2": "=item.y",
+              "x1": "=68*box.w/1000",
+              "y1": "=item.y*box.h/1300",
+              "x2": "=978*box.w/1000",
+              "y2": "=item.y*box.h/1300",
               "stroke": "skin.border",
-              "width": 1.2
+              "width": "=1.2*min(box.w/1000, box.h/1300)"
             },
             {
               "type": "text",
-              "x": 50,
-              "y": "=item.y-12",
+              "x": "=50*box.w/1000",
+              "y": "=(item.y-12)*(box.h/1300)",
               "text": "=item.label",
-              "size": 20,
+              "size": "=20*min(box.w/1000, box.h/1300)",
               "fill": "skin.muted",
               "weight": "medium",
               "baseline": "top",
@@ -295,50 +293,53 @@
           "ops": [
             {
               "type": "rect",
-              "x": "=item.x",
-              "y": "=item.y",
-              "w": "=item.w",
-              "h": "=item.h",
-              "r": "=item.r",
+              "x": "=item.x*box.w/1000",
+              "y": "=item.y*box.h/1300",
+              "w": "=item.w*box.w/1000",
+              "h": "=item.h*box.h/1300",
+              "r": "=item.r*min(box.w/1000, box.h/1300)",
               "fill": "=mix(skin.card, item.color, skin.dark ? 0.36 : 0.23)",
               "stroke": "=alpha(item.color, 0.42)",
-              "width": 1
+              "width": "=1*min(box.w/1000, box.h/1300)"
+            },
+            {
+              "type": "rect",
+              "x": "=(item.x+4)*(box.w/1000)",
+              "y": "=(item.y+4)*(box.h/1300)",
+              "w": "=3*box.w/1000",
+              "h": "=(max(0,item.h-8))*(box.h/1300)",
+              "r": "=1.5*min(box.w/1000, box.h/1300)",
+              "fill": "=item.color"
             },
             {
               "type": "group",
+              "origin": "=[item.x, item.y]",
+              "translate": "=[item.x*(box.w/1000-1), item.y*(box.h/1300-1)]",
+              "scale": "=box.w/1000",
               "clip": "=item",
               "ops": [
                 {
-                  "type": "rect",
-                  "x": "=item.x+4",
-                  "y": "=item.y+4",
-                  "w": 3,
-                  "h": "=max(0,item.h-8)",
-                  "r": 1.5,
-                  "fill": "=item.color"
-                },
-                {
                   "type": "text",
-                  "x": "=item.x+13",
-                  "y": "=item.y+4",
+                  "x": "=item.x+13*min(1, (box.h/1300)/(box.w/1000))",
+                  "y": "=item.y+4*min(1, (box.h/1300)/(box.w/1000))",
                   "text": "=item.title",
-                  "size": 21,
+                  "size": "=21*min(1, (box.h/1300)/(box.w/1000))",
                   "fill": "=mix(skin.text, item.color, skin.dark ? 0.24 : 0.48)",
                   "weight": "semibold",
                   "baseline": "top",
-                  "visible": "=item.h >= 19 && item.w >= 30",
+                  "visible": "=item.h >= 30 && item.w >= 30",
                   "opacity": "=item.ended && data.calendar.day.today ? 0.64 : 1"
                 },
                 {
                   "type": "text",
-                  "x": "=item.x+13",
-                  "y": "=item.y+31",
+                  "x": "=item.x+13*min(1, (box.h/1300)/(box.w/1000))",
+                  "y": "=item.y+31*min(1, (box.h/1300)/(box.w/1000))",
                   "text": "=item.time",
-                  "size": 19,
+                  "size": "=19*min(1, (box.h/1300)/(box.w/1000))",
                   "fill": "=mix(skin.text, item.color, skin.dark ? 0.24 : 0.48)",
                   "weight": "medium",
                   "baseline": "top",
-                  "visible": "=item.h >= 53 && item.w >= 60",
+                  "visible": "=item.h >= 56 && item.w >= 60",
                   "opacity": "=item.ended && data.calendar.day.today ? 0.64 : 1"
                 }
               ]
@@ -347,28 +348,28 @@
         },
         {
           "type": "line",
-          "x1": 68,
-          "y1": "=data.calendar.day.top + ((now.hour-data.calendar.day.first)*60+now.minute)*data.calendar.day.scale",
-          "x2": 978,
-          "y2": "=data.calendar.day.top + ((now.hour-data.calendar.day.first)*60+now.minute)*data.calendar.day.scale",
+          "x1": "=68*box.w/1000",
+          "y1": "=(data.calendar.day.top + ((now.hour-data.calendar.day.first)*60+now.minute)*data.calendar.day.scale)*(box.h/1300)",
+          "x2": "=978*box.w/1000",
+          "y2": "=(data.calendar.day.top + ((now.hour-data.calendar.day.first)*60+now.minute)*data.calendar.day.scale)*(box.h/1300)",
           "stroke": "#24C997",
-          "width": 3,
+          "width": "=3*min(box.w/1000, box.h/1300)",
           "visible": "=data.calendar.day.year == now.year && data.calendar.day.monthNumber == now.month && data.calendar.day.dayNumber == now.day && now.hour >= data.calendar.day.first && now.hour < data.calendar.day.last"
         },
         {
           "type": "circle",
-          "cx": 68,
-          "cy": "=data.calendar.day.top + ((now.hour-data.calendar.day.first)*60+now.minute)*data.calendar.day.scale",
-          "r": 6.5,
+          "cx": "=68*box.w/1000",
+          "cy": "=(data.calendar.day.top + ((now.hour-data.calendar.day.first)*60+now.minute)*data.calendar.day.scale)*(box.h/1300)",
+          "r": "=6.5*min(box.w/1000, box.h/1300)",
           "fill": "#24C997",
           "visible": "=data.calendar.day.year == now.year && data.calendar.day.monthNumber == now.month && data.calendar.day.dayNumber == now.day && now.hour >= data.calendar.day.first && now.hour < data.calendar.day.last"
         },
         {
           "type": "text",
-          "x": 68,
-          "y": 1270,
+          "x": "=68*box.w/1000",
+          "y": "=1270*box.h/1300",
           "text": "=data.calendar.day.footer ?? 'Loading calendar\u2026'",
-          "size": 15,
+          "size": "=15*min(box.w/1000, box.h/1300)",
           "fill": "skin.muted",
           "weight": "medium",
           "baseline": "top"
