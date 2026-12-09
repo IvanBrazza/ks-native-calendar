@@ -68,13 +68,13 @@ public final class CalendarTest {
    check(str(h.published.get("status")).isEmpty(),"status recovers");
    long midnight=DayLayout.midnight(System.currentTimeMillis()).getTimeInMillis();
    check(parse(h.requestFrom)==midnight,"request starts at midnight to retain past events");
-   plugin.execute("previous-day",Collections.emptyMap());
+   plugin.execute("previousDay",Collections.emptyMap());
    Calendar yesterday=DayLayout.midnight(System.currentTimeMillis()); yesterday.add(Calendar.DATE,-1);
    check(h.calls==8 && parse(h.requestFrom)==yesterday.getTimeInMillis(),"previous day fetch extends coverage");
    check(Boolean.FALSE.equals(map(h.published.get("day")).get("today")),"previous date displayed");
    plugin.execute("today",Collections.emptyMap());
    check(Boolean.TRUE.equals(map(h.published.get("day")).get("today")),"today navigation");
-   plugin.execute("next-day",Collections.emptyMap());
+   plugin.execute("nextDay",Collections.emptyMap());
    check(Boolean.FALSE.equals(map(h.published.get("day")).get("today")),"next day navigation");
    plugin.configure(obj("calendars",Collections.emptyList()));check(((List<?>)h.published.get("events")).isEmpty(),"config clears removed calendar data");
   }finally{plugin.stop();}

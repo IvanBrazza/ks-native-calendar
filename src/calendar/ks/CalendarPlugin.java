@@ -74,8 +74,8 @@ public final class CalendarPlugin implements KioskPlugin {
         if(host==null)return;
         if("refresh".equals(command)){refresh();return;}
         int next=dayOffset;
-        if("previous-day".equals(command))next--;
-        else if("next-day".equals(command))next++;
+        if("previousDay".equals(command))next--;
+        else if("nextDay".equals(command))next++;
         else if("today".equals(command))next=0;
         else return;
         dayOffset=clamp(next,-7,days-1); publish();

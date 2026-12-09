@@ -96,7 +96,7 @@
       "title": "Refresh calendar"
     },
     {
-      "id": "previous-day",
+      "id": "previousDay",
       "title": "Previous calendar day"
     },
     {
@@ -104,7 +104,7 @@
       "title": "Calendar today"
     },
     {
-      "id": "next-day",
+      "id": "nextDay",
       "title": "Next calendar day"
     }
   ],

@@ -120,7 +120,7 @@
           "r": 20,
           "tap": {
             "action": "navigate",
-            "navigation_path": "ks://plugin/ks-native-calendar/previous-day"
+            "navigation_path": "ks://plugin/ks-native-calendar/previousDay"
           }
         },
         {
@@ -170,7 +170,7 @@
           "r": 20,
           "tap": {
             "action": "navigate",
-            "navigation_path": "ks://plugin/ks-native-calendar/next-day"
+            "navigation_path": "ks://plugin/ks-native-calendar/nextDay"
           }
         },
         {
