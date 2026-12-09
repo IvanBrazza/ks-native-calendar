@@ -227,26 +227,21 @@
           "ops": [
             {
               "type": "rect",
-              "x": 68,
-              "y": "=item.y+2",
-              "w": 910,
-              "h": 28,
-              "r": 6,
+              "x": "=item.x",
+              "y": "=item.y",
+              "w": "=item.w",
+              "h": "=item.h",
+              "r": "=item.r",
               "fill": "=mix(skin.card, item.color, skin.dark ? 0.32 : 0.23)"
             },
             {
               "type": "group",
-              "clip": {
-                "x": 76,
-                "y": "=item.y+2",
-                "w": 892,
-                "h": 28
-              },
+              "clip": "=item",
               "ops": [
                 {
                   "type": "text",
                   "x": 80,
-                  "y": "=item.y+5",
+                  "y": "=item.y+3",
                   "text": "=item.title",
                   "size": 20,
                   "fill": "=mix(skin.text, item.color, skin.dark ? 0.25 : 0.48)",
@@ -304,20 +299,14 @@
               "y": "=item.y",
               "w": "=item.w",
               "h": "=item.h",
-              "r": 5,
+              "r": "=item.r",
               "fill": "=mix(skin.card, item.color, skin.dark ? 0.36 : 0.23)",
               "stroke": "=alpha(item.color, 0.42)",
               "width": 1
             },
             {
               "type": "group",
-              "clip": {
-                "x": "=item.x",
-                "y": "=item.y",
-                "w": "=item.w",
-                "h": "=item.h",
-                "r": 5
-              },
+              "clip": "=item",
               "ops": [
                 {
                   "type": "rect",

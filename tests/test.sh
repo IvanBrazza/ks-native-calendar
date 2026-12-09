@@ -43,5 +43,10 @@ assert m['entryClass']=='calendar.ks.CalendarPlugin'
 for card in m['dashboard']['cards']:
  p=pathlib.Path('assets')/card['template']; assert p.exists() and p.stat().st_size < 65536
  t=json.loads(p.read_text()); assert t['type']=='column'
-print('Manifest and all three template JSON files parsed; references exist.')
+day=json.loads(pathlib.Path('assets/cards/day.json').read_text())
+for collection in ('allDay', 'blocks'):
+ repeat=next(op for op in day['children'][0]['ops'] if op.get('items')==f'=data.calendar.day.{collection} ?? []')
+ group=next(op for op in repeat['ops'] if op['type']=='group')
+ assert group['clip']=='=item', 'The renderer evaluates the clip map as one expression.'
+print('Manifest, card templates and Day label clipping bindings validated.')
 PY

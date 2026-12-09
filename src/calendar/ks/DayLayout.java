@@ -62,7 +62,9 @@ final class DayLayout {
         double scale=(BOTTOM-top)/((lastHour-firstHour)*60.0);
         List<Map<String,Object>> allRows=new ArrayList<>(), grid=new ArrayList<>(), blocks=new ArrayList<>();
         for(int i=0;i<shownAll;i++){
-            Event e=allDay.get(i); allRows.add(obj("y",250+i*32,"title",(e.start<lo?"‹ ":"")+e.title+(e.end>hi?" ›":""),"color",e.source.color));
+            Event e=allDay.get(i);
+            allRows.add(obj("x",LEFT,"y",252+i*32,"w",RIGHT-LEFT,"h",28,"r",6,
+                "title",(e.start<lo?"‹ ":"")+e.title+(e.end>hi?" ›":""),"color",e.source.color));
         }
         for(int h=firstHour;h<=lastHour;h++)grid.add(obj("label",String.valueOf(h),"y",top+(h-firstHour)*60*scale));
         timed.sort(Comparator.comparingDouble((Block b)->b.start).thenComparing(b->b.event.title));
@@ -74,7 +76,7 @@ final class DayLayout {
             double y=top+(b.start-firstHour*60)*scale+1, h=Math.max(0.5,(b.end-b.start)*scale-2);
             String time=fmt("HH:mm",e.start)+" – "+fmt("HH:mm",e.end);
             if(e.start<lo)time="‹ "+fmt("d MMM HH:mm",e.start)+" – "+fmt("HH:mm",e.end); if(e.end>=hi)time=fmt("HH:mm",e.start)+" – "+fmt("d MMM HH:mm",e.end);
-            blocks.add(obj("x",x,"y",y,"w",w,"h",h,"title",e.title,"time",time,"color",e.source.color,"ended",e.end<=now));
+            blocks.add(obj("x",x,"y",y,"w",w,"h",h,"r",5,"title",e.title,"time",time,"color",e.source.color,"ended",e.end<=now));
         }
         String footer=notice;
         if(footer.isEmpty() && hidden>0)footer=hidden+" event"+(hidden==1?"":"s")+" outside visible hours";

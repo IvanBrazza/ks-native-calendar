@@ -74,9 +74,15 @@ public final class CalendarTest {
   Map<String,Object> day=DayLayout.build(sample,today,0,8,20,"");
   List<?> blocks=(List<?>)day.get("blocks");
   check(blocks.size()==7,"all timed events including past");
-  check(((List<?>)day.get("allDay")).size()==1,"all-day strip");
+  List<?> allDay=(List<?>)day.get("allDay");
+  check(allDay.size()==1,"all-day strip");
+  Map<?,?> strip=map(allDay.get(0));
+  check(d(strip,"x")==68 && d(strip,"y")==252 && d(strip,"w")==910 && d(strip,"h")==28 && d(strip,"r")==6,
+      "numeric all-day clip rectangle");
   check(((List<?>)day.get("grid")).size()==13,"hour boundaries");
   Map<?,?> past=map(blocks.get(0)); check(Boolean.TRUE.equals(past.get("ended")),"past event retained");
+  check(d(past,"r")==5 && "Past".equals(past.get("title")) && "09:00 – 09:30".equals(past.get("time")),
+      "timed clip radius, title and time");
   check(Math.abs(d(past,"h")-((Number)day.get("scale")).doubleValue()*30+2)<0.0001,"duration geometry");
   for(int a=0;a<blocks.size();a++)for(int b=a+1;b<blocks.size();b++){
    Map<?,?> x=map(blocks.get(a)),y=map(blocks.get(b));
