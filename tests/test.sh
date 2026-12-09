@@ -55,6 +55,7 @@ for collection in ('allDay', 'blocks'):
  rect=next(op for op in repeat['ops'] if op['type']=='rect')
  assert rect['w']=='=item.w*box.w/1000' and rect['h']=='=item.h*box.h/1300'
  for label in group['ops']:
-  assert label['size'].endswith('min(1, (box.h/1300)/(box.w/1000))')
+  assert label['size'].endswith('/(box.w/1000)'), 'Label sizes use card pixels inside the scaled clip.'
+  assert label['fill']=='skin.text'
 print('Manifest, card templates and Day label clipping bindings validated.')
 PY

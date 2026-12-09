@@ -241,8 +241,8 @@
                   "x": "=item.x+12*min(1, (box.h/1300)/(box.w/1000))",
                   "y": "=item.y+3*min(1, (box.h/1300)/(box.w/1000))",
                   "text": "=item.title",
-                  "size": "=20*min(1, (box.h/1300)/(box.w/1000))",
-                  "fill": "=mix(skin.text, item.color, skin.dark ? 0.25 : 0.48)",
+                  "size": "=min(13, item.h*min(box.w/1000, box.h/1300)/1.5)/(box.w/1000)",
+                  "fill": "skin.text",
                   "weight": "medium",
                   "baseline": "top"
                 }
@@ -277,12 +277,12 @@
             {
               "type": "text",
               "x": "=50*box.w/1000",
-              "y": "=(item.y-12)*(box.h/1300)",
+              "y": "=item.y*box.h/1300",
               "text": "=item.label",
-              "size": "=20*min(box.w/1000, box.h/1300)",
+              "size": "=min(12, box.w/35, box.h/35)",
               "fill": "skin.muted",
               "weight": "medium",
-              "baseline": "top",
+              "baseline": "middle",
               "align": "end"
             }
           ]
@@ -320,26 +320,26 @@
               "ops": [
                 {
                   "type": "text",
-                  "x": "=item.x+13*min(1, (box.h/1300)/(box.w/1000))",
-                  "y": "=item.y+4*min(1, (box.h/1300)/(box.w/1000))",
+                  "x": "=item.x+8/(box.w/1000)",
+                  "y": "=item.y+2/(box.w/1000)",
                   "text": "=item.title",
-                  "size": "=21*min(1, (box.h/1300)/(box.w/1000))",
-                  "fill": "=mix(skin.text, item.color, skin.dark ? 0.24 : 0.48)",
+                  "size": "=min(14, item.h*min(box.w/1000, box.h/1300)/1.5)/(box.w/1000)",
+                  "fill": "skin.text",
                   "weight": "semibold",
                   "baseline": "top",
-                  "visible": "=item.h >= 30 && item.w >= 30",
+                  "visible": "=item.h*min(box.w/1000, box.h/1300) >= 12 && item.w*box.w/1000 >= 24",
                   "opacity": "=item.ended && data.calendar.day.today ? 0.64 : 1"
                 },
                 {
                   "type": "text",
-                  "x": "=item.x+13*min(1, (box.h/1300)/(box.w/1000))",
-                  "y": "=item.y+31*min(1, (box.h/1300)/(box.w/1000))",
+                  "x": "=item.x+8/(box.w/1000)",
+                  "y": "=item.y+19/(box.w/1000)",
                   "text": "=item.time",
-                  "size": "=19*min(1, (box.h/1300)/(box.w/1000))",
-                  "fill": "=mix(skin.text, item.color, skin.dark ? 0.24 : 0.48)",
+                  "size": "=12/(box.w/1000)",
+                  "fill": "skin.text",
                   "weight": "medium",
                   "baseline": "top",
-                  "visible": "=item.h >= 56 && item.w >= 60",
+                  "visible": "=item.h*min(box.w/1000, box.h/1300) >= 36 && item.w*box.w/1000 >= 58",
                   "opacity": "=item.ended && data.calendar.day.today ? 0.64 : 1"
                 }
               ]
@@ -367,12 +367,12 @@
         {
           "type": "text",
           "x": "=68*box.w/1000",
-          "y": "=1270*box.h/1300",
+          "y": "=box.h-3",
           "text": "=data.calendar.day.footer ?? 'Loading calendar\u2026'",
-          "size": "=15*min(box.w/1000, box.h/1300)",
+          "size": "=min(11, box.w/35, box.h/35)",
           "fill": "skin.muted",
           "weight": "medium",
-          "baseline": "top"
+          "baseline": "bottom"
         }
       ]
     }
