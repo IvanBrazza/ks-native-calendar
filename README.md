@@ -1,4 +1,4 @@
-# Native Calendar for Kiosk Satellite (0.2.2)
+# Native Calendar for Kiosk Satellite (0.2.3)
 
 Experimental independent plugin for KS 2026.12.8 or newer. Three native dashboard cards: Calendar Day, Calendar Agenda and Calendar Week, using the KS template renderer rather than a WebView. No extra Home Assistant sensors, tokens, integrations or external services are needed.
 
@@ -14,7 +14,7 @@ This archive is **source**, not an installable plugin ZIP. It does not contain a
 
 ## Calendar Day
 
-A portrait-oriented, single-day schedule in the style of a conventional day calendar. The native vector template shows the month, weekday and date; an all-day strip; a labelled hourly grid; colour-tinted event rectangles sized by duration; side-by-side overlapping events; and a green current-time marker that uses the template clock and updates every minute. Finished events remain visible. Overnight events are clipped to the displayed range, and titles are clipped to their assigned rectangles. The display scales to fit while retaining its portrait aspect ratio.
+A portrait-oriented, single-day schedule in the style of a conventional day calendar. The native vector template shows the month, weekday and date; an all-day strip; a labelled hourly grid; colour-tinted event rectangles sized by duration; side-by-side overlapping events; and a green current-time marker that uses the template clock and updates every minute. Finished events remain visible. Overnight events are clipped to the displayed range, and titles are clipped to their assigned rectangles. The timeline fills the card at the chosen width and height. Reducing the row count compresses the timeline vertically while keeping the event lanes spread across the card.
 
 - **Day timeline** in plugin settings: start and end hours (08:00–20:00 by default; 24 means midnight). If the end is not after the start it is adjusted to at least one hour later.
 - **Previous / Home / Next** buttons: select a day from seven days in the past to the end of the configured look-ahead. The selection is shared by all Day cards on that kiosk and resets when the plugin restarts.

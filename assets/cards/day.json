@@ -11,7 +11,7 @@
         1000,
         1300
       ],
-      "fit": "contain",
+      "fit": "fill",
       "ops": [
         {
           "type": "circle",
