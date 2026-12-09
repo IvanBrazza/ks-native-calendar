@@ -1,0 +1,41 @@
+name: Publish installable plugin
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: ${{ !github.event.release.prerelease }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4.0.3
+        with:
+          packages: 'platform-tools'
+          log-accepted-android-sdk-licenses: 'false'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build and test
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          git clone https://github.com/jxlarrea/kiosk-satellite-plugins.git "$RUNNER_TEMP/kiosk-sdk"
+          git -C "$RUNNER_TEMP/kiosk-sdk" checkout --detach 7cba873fcb942b5c8b6c6095280cab9e852d72b4
+          bash build.sh "$RUNNER_TEMP/kiosk-sdk" 35 "${RELEASE_TAG#v}"
+          bash tests/test.sh dist/kiosk-plugin-sdk-1.jar
+      - name: Attach Kiosk Satellite release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          package="dist/ks-native-calendar-${RELEASE_TAG#v}.zip"
+          gh release upload "$RELEASE_TAG" --clobber -- \
+            dist/kiosk-satellite-plugin.json "$package" "$package.sha256"

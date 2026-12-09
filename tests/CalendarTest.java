@@ -6,19 +6,51 @@ public final class CalendarTest {
  static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);}
  static double d(Map<?,?> m,String k){return ((Number)m.get(k)).doubleValue();}
  static final class FakeHost implements PluginHost {
-  Map<String,Object> published; int calls; boolean fail; String requestFrom;
+  Map<String,Object> published;
+  int calls;
+  boolean fail, malformed, split, failRight, alwaysTooLarge;
+  String requestFrom, requestUntil;
+  final List<String> logs=new ArrayList<>();
+  final List<String> windows=new ArrayList<>();
   public void subscribe(String e){check(e.equals("dashboard.cards"),"visibility subscription");}
   public void executeCommand(String c,Map<String,Object> a,CommandCallback cb){cb.onResult(true,obj("shown",0),null);}
   public void haCall(Map<String,Object> msg,CommandCallback cb){
    calls++; check("calendar".equals(msg.get("domain")) && "get_events".equals(msg.get("service")) && Boolean.TRUE.equals(msg.get("return_response")),"read-only HA service");
    String id=(String)map(msg.get("target")).get("entity_id"); requestFrom=str(map(msg.get("service_data")).get("start_date_time"));
-   if(fail){cb.onResult(false,null,"unreachable");return;}
+   requestUntil=str(map(msg.get("service_data")).get("end_date_time"));
+   windows.add(requestFrom+" / "+requestUntil);
+   if(fail){cb.onResult(false,obj("code","connection_lost","message","Home Assistant lost its connection"),"connection_lost: Home Assistant lost its connection");return;}
+   if(malformed){cb.onResult(true,obj("response",obj(id,obj())),null);return;}
+   if(split){
+    Calendar middle=DayLayout.midnight(System.currentTimeMillis()); middle.add(Calendar.DATE,7);
+    long boundary=middle.getTimeInMillis();
+    if(alwaysTooLarge || (parse(requestFrom)<boundary && parse(requestUntil)>boundary)){
+     cb.onResult(false,obj("code","too_large","message","The result is larger than 32 KB"),"too_large: The result is larger than 32 KB");
+     return;
+    }
+    if(failRight && parse(requestFrom)>=boundary){
+     cb.onResult(false,obj("code","timeout","message",""),"timeout");
+     return;
+    }
+    Calendar start=(Calendar)middle.clone(); start.add(Calendar.DATE,-1);
+    Calendar end=(Calendar)middle.clone(); end.add(Calendar.DATE,1);
+    response(cb,id,Collections.singletonList(obj("summary","Away","start",fmt("yyyy-MM-dd",start.getTimeInMillis()),
+        "end",fmt("yyyy-MM-dd",end.getTimeInMillis()),"description","Multi-day calendar entry","location","London")));
+    return;
+   }
    long now=System.currentTimeMillis();
    List<Map<String,Object>> events=Arrays.asList(obj("summary","Later","start",iso(new Date(now+7200000)),"end",iso(new Date(now+10800000))),obj("summary","Earlier","start",iso(new Date(now+3600000)),"end",iso(new Date(now+5400000))),obj("summary","Past","start",iso(new Date(now-7200000)),"end",iso(new Date(now-3600000))));
-   cb.onResult(true,obj("response",obj(id,obj("events",events))),null);
+   response(cb,id,events);
+  }
+  private void response(CommandCallback cb,String id,List<?> events){
+   cb.onResult(true,obj("context",obj("id","01KQ1D31MG307NFCVTEYC133VS","parent_id",null,"user_id","88b343258e6647d191afe77251c1388d"),
+       "response",obj(id,obj("events",events))),null);
   }
   public void publishCardData(String k,Map<String,Object> d){check(k.equals("calendar"),"data key");published=d;}
   public void status(String m,boolean error){}
+  public void log(String message){logs.add(message);}
+  public void showWindow(String title,String message,String buttonLabel){throw new AssertionError("Unexpected window");}
+  public void hideWindow(){throw new AssertionError("Unexpected window");}
  }
  public static void main(String[] args){
   TimeZone.setDefault(TimeZone.getTimeZone("Europe/London"));
@@ -63,7 +95,9 @@ public final class CalendarTest {
    plugin.onEvent("ks.dashboard.cards",obj("shown",1));check(h.calls==2,"two valid distinct calendars");
    List<?> rows=(List<?>)h.published.get("events"); check(rows.size()==4,"past events removed"); check("Earlier".equals(map(rows.get(0)).get("title")),"chronological ordering");
    check(((List<?>)h.published.get("week")).size()==7,"seven days");
-   h.fail=true; plugin.execute("refresh",Collections.emptyMap());check(((List<?>)h.published.get("events")).size()==4,"retain cache on failure");check(!str(h.published.get("status")).isEmpty(),"error status");
+   h.fail=true; plugin.execute("refresh",Collections.emptyMap());check(((List<?>)h.published.get("events")).size()==4,"retain cache on failure");check(str(h.published.get("status")).contains("connection_lost"),"structured bridge error in status");
+   check(str(map(h.published.get("day")).get("footer")).contains("connection_lost"),"bridge error in Day card");
+   check(h.logs.get(0).contains("calendar.family") && h.logs.get(0).contains(h.requestFrom),"request context in logs");
    plugin.onEvent("ks.dashboard.cards",obj("shown",0)); h.fail=false; plugin.onEvent("ks.dashboard.cards",obj("shown",1));check(h.calls==6,"refresh on show");
    check(str(h.published.get("status")).isEmpty(),"status recovers");
    long midnight=DayLayout.midnight(System.currentTimeMillis()).getTimeInMillis();
@@ -78,6 +112,40 @@ public final class CalendarTest {
    check(Boolean.FALSE.equals(map(h.published.get("day")).get("today")),"next day navigation");
    plugin.configure(obj("calendars",Collections.emptyList()));check(((List<?>)h.published.get("events")).isEmpty(),"config clears removed calendar data");
   }finally{plugin.stop();}
-  System.out.println("PASS: ISO offsets, DST, all-day events, invalid events, deduplication of sources, visibility, sorting, filtering, seven-day data, failure cache, reconfiguration, timeline duration, overlap layout, overnight clipping, all-day strip and day navigation.");
+  FakeHost splitHost=new FakeHost();
+  splitHost.split=true;
+  CalendarPlugin splitPlugin=new CalendarPlugin();
+  try {
+   splitPlugin.start(splitHost,obj("calendars",Collections.singletonList(obj("calendar","calendar.family"))));
+   splitPlugin.onEvent("ks.dashboard.cards",obj("shown",1));
+   check(splitHost.calls==3,"oversized request retried as two bounded windows");
+   String[] original=splitHost.windows.get(0).split(" / ");
+   String[] left=splitHost.windows.get(1).split(" / ");
+   String[] right=splitHost.windows.get(2).split(" / ");
+   check(left[0].equals(original[0]) && left[1].equals(right[0]) && right[1].equals(original[1]),"split covers the original window without a gap");
+   check(((List<?>)splitHost.published.get("events")).size()==1,"multi-day event deduplicated across a split");
+   check(splitHost.logs.get(0).contains("too_large"),"split reason logged");
+   splitHost.failRight=true;
+   splitPlugin.execute("refresh",Collections.emptyMap());
+   check(((List<?>)splitHost.published.get("events")).size()==1,"failed split preserves the cache");
+   check(str(splitHost.published.get("status")).contains("timeout"),"failed split exposes the underlying error");
+   splitHost.malformed=true;
+   splitPlugin.execute("refresh",Collections.emptyMap());
+   check(splitHost.calls==7 && str(splitHost.published.get("status")).contains("missing calendar events list"),"malformed result reported without splitting");
+   check(((List<?>)splitHost.published.get("events")).size()==1,"malformed result preserves the cache");
+  } finally {splitPlugin.stop();}
+  FakeHost largeDay=new FakeHost();
+  largeDay.split=true;
+  largeDay.alwaysTooLarge=true;
+  CalendarPlugin largeDayPlugin=new CalendarPlugin();
+  try {
+   largeDayPlugin.start(largeDay,obj("calendars",Collections.singletonList(obj("calendar","calendar.family"))));
+   largeDayPlugin.onEvent("ks.dashboard.cards",obj("shown",1));
+   Calendar next=DayLayout.midnight(parse(largeDay.requestFrom));
+   next.add(Calendar.DATE,1);
+   check(parse(largeDay.requestUntil)==next.getTimeInMillis(),"splitting stops at one local day");
+   check(str(largeDay.published.get("status")).contains("one day exceeds"),"single-day limit reported");
+  } finally {largeDayPlugin.stop();}
+  System.out.println("PASS: API errors, adaptive splitting, spanning-event deduplication, malformed responses, ISO offsets, DST, all-day events, invalid events, deduplication of sources, visibility, sorting, filtering, seven-day data, failure cache, reconfiguration, timeline duration, overlap layout, overnight clipping, all-day strip and day navigation.");
  }
 }

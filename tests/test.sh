@@ -3,7 +3,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
-mkdir -p "$T/me/jxl/kiosk/plugins" "$T/classes"
+mkdir -p "$T/classes"
+if [[ $# -gt 0 ]]; then
+  javac --release 8 -cp "$1" -d "$T/classes" src/calendar/ks/*.java tests/CalendarTest.java
+  java -cp "$T/classes:$1" calendar.ks.CalendarTest
+else
+mkdir -p "$T/me/jxl/kiosk/plugins"
 cat > "$T/me/jxl/kiosk/plugins/KioskPlugin.java" <<'JAVA'
 package me.jxl.kiosk.plugins;
 import java.util.Map;
@@ -25,10 +30,12 @@ public interface PluginHost {
  void haCall(Map<String,Object> message,CommandCallback cb);
  void publishCardData(String key,Map<String,Object> data);
  void status(String message,boolean error);
+ void log(String message);
 }
 JAVA
 javac --release 8 -d "$T/classes" "$T"/me/jxl/kiosk/plugins/*.java src/calendar/ks/*.java tests/CalendarTest.java
 java -cp "$T/classes" calendar.ks.CalendarTest
+fi
 python3 - <<'PY'
 import json,pathlib
 m=json.loads(pathlib.Path('kiosk-satellite-plugin.json').read_text())

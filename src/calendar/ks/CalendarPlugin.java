@@ -14,27 +14,29 @@ public final class CalendarPlugin implements KioskPlugin {
     private ScheduledExecutorService timer;
     private final List<Source> sources = new ArrayList<>();
     private final Map<String,List<Event>> cache = new HashMap<>();
-    private final Set<String> errors = new HashSet<>();
+    private final Map<String,String> errors = new LinkedHashMap<>();
     private int days = 14, refreshMinutes = 5, shown = 0, generation = 0;
     private boolean busy, initial = true, pendingHistory;
     private int dayOffset=0, firstHour=8, lastHour=20;
-    private long requestedFrom, requestedUntil;
+    private long requestWindow;
+    private int requestsInWindow;
     private final Map<String,Long> cacheFrom=new HashMap<>(), cacheUntil=new HashMap<>();
     private long lastAttempt, lastSuccess;
     private static final String[] COLORS = {"#4285F4", "#E67E22", "#2BAE83", "#A855F7", "#E05278", "#00A6B5", "#C29A27", "#718096"};
 
     @Override public synchronized void start(PluginHost h, Map<String,Object> settings) {
         host = h;
+        timer = Executors.newSingleThreadScheduledExecutor();
+        requestsInWindow=0;
         apply(settings);
         publish();
         host.subscribe("dashboard.cards");
         host.executeCommand("getCardState", Collections.emptyMap(), (ok,data,error) -> {
             synchronized (this) { if (host != null && ok) visibility(number(map(data).get("shown"),0)); }
         });
-        timer = Executors.newSingleThreadScheduledExecutor();
         timer.scheduleWithFixedDelay(() -> { synchronized (this) {
             if (host != null && shown > 0 && !busy && System.currentTimeMillis()-lastAttempt >= refreshMinutes*60000L) {
-                try { refresh(); } catch (RuntimeException e) { busy=false; initial=false; errors.add("request"); publish(); }
+                refresh();
             }
         } }, 15, 15, TimeUnit.SECONDS);
     }
@@ -95,27 +97,149 @@ public final class CalendarPlugin implements KioskPlugin {
         Calendar start=DayLayout.midnight(System.currentTimeMillis());
         Calendar from=(Calendar)start.clone(); from.add(Calendar.DATE,Math.min(0,dayOffset));
         start.add(Calendar.DATE,days);
-        requestedFrom=from.getTimeInMillis(); requestedUntil=start.getTimeInMillis();
-        fetch(token,new ArrayList<>(sources),0,iso(from.getTime()),iso(start.getTime()),0);
+        fetch(token,new ArrayList<>(sources),0,from,start,0);
     }
-    private void fetch(int token,List<Source> selected,int i,String from,String until,int successes) {
-        if (host==null || token!=generation) return;
+    private void fetch(int token,List<Source> selected,int i,Calendar from,Calendar until,int successes) {
         if (i>=selected.size()) {
-            busy=false; initial=false; if (successes>0) lastSuccess=System.currentTimeMillis(); publish(); if(pendingHistory){pendingHistory=false;refresh();} return;
+            busy=false;
+            initial=false;
+            if (successes>0) lastSuccess=System.currentTimeMillis();
+            publish();
+            if(pendingHistory){pendingHistory=false;refresh();}
+            return;
         }
-        Source s=selected.get(i);
-        Map<String,Object> msg=obj("type","call_service","domain","calendar","service","get_events",
-            "target",obj("entity_id",s.id),"service_data",obj("start_date_time",from,"end_date_time",until),"return_response",true);
-        try {
-            host.haCall(msg,(ok,data,error)-> { synchronized(this) {
-                if (host==null || token!=generation) return;
-                Object events=map(map(map(data).get("response")).get(s.id)).get("events");
-                if (ok && events instanceof List) { cache.put(s.id,parseEvents((List<?>)events,s)); cacheFrom.put(s.id,requestedFrom); cacheUntil.put(s.id,requestedUntil); }
-                else errors.add(s.id);
-                fetch(token,selected,i+1,from,until,successes+(ok && events instanceof List?1:0));
-            }});
-        } catch (RuntimeException e) { errors.add(s.id); fetch(token,selected,i+1,from,until,successes); }
+        Source source=selected.get(i);
+        readWindow(token,source,from,until,true,(events,error) -> {
+            if (error==null) {
+                // Replace a calendar only after its entire window has been read.
+                cache.put(source.id,events);
+                cacheFrom.put(source.id,from.getTimeInMillis());
+                cacheUntil.put(source.id,until.getTimeInMillis());
+            } else {
+                errors.put(source.id,error);
+            }
+            fetch(token,selected,i+1,from,until,successes+(error==null?1:0));
+        });
     }
+
+    private interface WindowResult {
+        void complete(List<Event> events,String error);
+    }
+
+    private void readWindow(int token,Source source,Calendar from,Calendar until,boolean first,WindowResult result) {
+        if (host==null || token!=generation) return;
+        long now=System.nanoTime();
+        long elapsed=now-requestWindow;
+        if (requestsInWindow==0 || elapsed>=TimeUnit.SECONDS.toNanos(1)) {
+            requestWindow=now;
+            requestsInWindow=0;
+        }
+        // Leave headroom in the shared 20-command/s SDK budget during split reads.
+        if (requestsInWindow>=12) {
+            timer.schedule(() -> {
+                synchronized(this) { readWindow(token,source,from,until,first,result); }
+            },TimeUnit.SECONDS.toNanos(1)-elapsed,TimeUnit.NANOSECONDS);
+            return;
+        }
+        requestsInWindow++;
+        String start=iso(from.getTime()), end=iso(until.getTime());
+        Map<String,Object> message=obj("type","call_service","domain","calendar","service","get_events",
+            "target",obj("entity_id",source.id),"service_data",obj("start_date_time",start,"end_date_time",end),
+            "return_response",true);
+        try {
+            host.haCall(message,(ok,data,error) -> {
+                synchronized(this) {
+                    if (host==null || token!=generation) return;
+                    if (ok) {
+                        Object raw=map(map(map(data).get("response")).get(source.id)).get("events");
+                        if (!(raw instanceof List)) {
+                            failWindow(source,start,end,"Unexpected response: missing calendar events list",result);
+                            return;
+                        }
+                        List<?> items=(List<?>)raw;
+                        List<Event> events=parseEvents(items,source);
+                        if (!items.isEmpty() && events.isEmpty()) {
+                            failWindow(source,start,end,"Home Assistant returned no usable event intervals",result);
+                            return;
+                        }
+                        if (items.size()!=events.size()) {
+                            host.log("calendar.get_events " + source.id + ": skipped " + (items.size()-events.size()) + " invalid events");
+                        }
+                        result.complete(events,null);
+                        return;
+                    }
+                    String detail=diagnostic(error,diagnostic(str(map(data).get("message")),"Home Assistant request failed"));
+                    String code=str(map(data).get("code"));
+                    if ("too_large".equals(code) || detail.equals("too_large") || detail.startsWith("too_large:")) {
+                        Calendar middle=splitDate(from,until);
+                        if (middle!=null) {
+                            if (first) host.log(windowLabel(source,start,end) + ": too_large, retrying with smaller date ranges");
+                            readWindow(token,source,from,middle,false,(left,leftError) -> {
+                                if (leftError!=null) {
+                                    result.complete(null,leftError);
+                                    return;
+                                }
+                                readWindow(token,source,middle,until,false,(right,rightError) -> {
+                                    if (rightError==null) mergeWindows(left,right,middle.getTimeInMillis());
+                                    result.complete(left,rightError);
+                                });
+                            });
+                            return;
+                        }
+                        detail="too_large: one day exceeds Kiosk Satellite’s 32 KB limit";
+                    } else if (!code.isEmpty() && !detail.startsWith(code)) {
+                        detail=code + ": " + detail;
+                    }
+                    failWindow(source,start,end,detail,result);
+                }
+            });
+        } catch (RuntimeException e) {
+            failWindow(source,start,end,diagnostic(e.getMessage(),e.getClass().getSimpleName()),result);
+        }
+    }
+
+    private static Calendar splitDate(Calendar from,Calendar until) {
+        Calendar date=(Calendar)from.clone();
+        int count=0;
+        do {
+            date.add(Calendar.DATE,1);
+            count++;
+        } while (date.before(until));
+        if (count<2) return null;
+        Calendar middle=(Calendar)from.clone();
+        middle.add(Calendar.DATE,count/2);
+        return middle;
+    }
+
+    private static void mergeWindows(List<Event> left,List<Event> right,long boundary) {
+        // HA returns events that intersect the window, including ones already read on the left.
+        Set<List<?>> spanning=new HashSet<>();
+        for (Event event:left) if (event.end>boundary) spanning.add(event.key());
+        for (Event event:right) {
+            if (event.start>=boundary || !spanning.contains(event.key())) left.add(event);
+        }
+    }
+
+    private void failWindow(Source source,String from,String until,String error,WindowResult result) {
+        host.log(windowLabel(source,from,until) + ": " + error);
+        result.complete(null,error);
+    }
+
+    private static String windowLabel(Source source,String from,String until) {
+        return "calendar.get_events " + source.id + " [" + from + ", " + until + ")";
+    }
+
+    private static String diagnostic(String message,String fallback) {
+        return message==null || message.trim().isEmpty()?fallback:limit(message.replaceAll("[\\p{Cntrl}]+"," ").trim(),200);
+    }
+
+    private String errorSummary() {
+        Map.Entry<String,String> first=errors.entrySet().iterator().next();
+        String subject=first.getKey();
+        String suffix=(errors.size()>1?" · +"+(errors.size()-1)+" failed":"")+(cache.isEmpty()?"":" · Showing available data");
+        return limit(subject,40)+": "+limit(first.getValue(),58)+suffix;
+    }
+
     private boolean covered(long lo){
         Calendar next=DayLayout.midnight(lo); next.add(Calendar.DATE,1); long hi=next.getTimeInMillis();
         if(sources.isEmpty())return false;
@@ -138,10 +262,10 @@ public final class CalendarPlugin implements KioskPlugin {
             for(Event e:all) if(e.start<hi && e.end>lo) { count++; if(entries.size()<3) entries.add(obj("title",e.title,"color",e.source.color,"time",e.allDay?"All day":e.start<lo?"Continues":fmt("HH:mm",e.start))); }
             week.add(obj("label",label,"date",date,"today",i==0,"events",entries,"extra",Math.max(0,count-entries.size())));
         }
-        String status=sources.isEmpty()?"Choose calendars in Plugin Manager":initial?"Loading calendar events…":!errors.isEmpty()?"Some calendars unavailable — cached events may be shown":rows.isEmpty()?"No upcoming events":"";
-        if(!initial && !errors.isEmpty() && cache.isEmpty()) status="Calendar request failed — check HA connection and selected calendars";
+        String failure=errors.isEmpty()?"":errorSummary();
+        String status=sources.isEmpty()?"Choose calendars in Plugin Manager":!failure.isEmpty()?failure:initial?"Loading calendar events…":rows.isEmpty()?"No upcoming events":"";
         Calendar selected=DayLayout.midnight(now); selected.add(Calendar.DATE,dayOffset);
-        String notice=sources.isEmpty()?"Choose calendars in Plugin Manager":!errors.isEmpty()?"Some calendars unavailable — cached data may be shown":!covered(selected.getTimeInMillis())?"Loading calendar…":"";
+        String notice=sources.isEmpty()?status:!failure.isEmpty()?failure:!covered(selected.getTimeInMillis())?"Loading calendar…":"";
         host.publishCardData("calendar",obj("events",rows,"week",week,"day",DayLayout.build(raw,now,dayOffset,firstHour,lastHour,notice),"status",status,"updated",lastSuccess==0?"":fmt("HH:mm",lastSuccess),"days",days));
         host.status(status.isEmpty()?"Calendar updated at "+fmt("HH:mm",lastSuccess):status,!errors.isEmpty());
     }
@@ -183,6 +307,7 @@ public final class CalendarPlugin implements KioskPlugin {
     static final class Event {
         final long start,end; final boolean allDay; final String title,location; final Source source;
         Event(long a,long b,boolean all,String t,String l,Source s){start=a;end=b;allDay=all;title=t;location=l;source=s;}
+        List<?> key(){return Arrays.asList(start,end,allDay,title,location);}
         Map<String,Object> row(long now){
             boolean active=start<=now && end>now;
             String when=allDay?"All day":active?"Now · until "+fmt("HH:mm",end):fmt("HH:mm",start)+" – "+fmt("HH:mm",end);
